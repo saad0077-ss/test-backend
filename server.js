@@ -448,7 +448,13 @@ app.post(['/teams/:id/leave', '/auth/teams/:id/leave'], authMiddleware, (req, re
     res.json({ message: 'Left team successfully', team });
 });
 
-const PORT = 3000;
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Test server running at http://0.0.0.0:${PORT}`);
-});
+// Start Server
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, "0.0.0.0", () => {
+    console.log("==================================");
+    console.log("🚀 Nelt Test Server Started");
+    console.log(`🌍 Environment : ${process.env.NODE_ENV || "development"}`);
+    console.log(`📡 Server      : http://0.0.0.0:${PORT}`);
+    console.log("==================================");
+}); 
