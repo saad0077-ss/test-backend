@@ -37,10 +37,12 @@ const DEV_MODE = false;
 
 // ---------------- EMAIL CONFIGURATION ----------------
 const transporter = nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
     auth: {
-        user: process.env.GMAIL_USER,   // ← set in .env (see .env.example)
-        pass: process.env.GMAIL_PASS    // ← set in .env (see .env.example)
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_PASS
     }
 });
 
@@ -456,5 +458,14 @@ app.listen(PORT, "0.0.0.0", () => {
     console.log("🚀 Nelt Test Server Started");
     console.log(`🌍 Environment : ${process.env.NODE_ENV || "development"}`);
     console.log(`📡 Server      : http://0.0.0.0:${PORT}`);
-    console.log("==================================");
+    
+    transporter.verify((error) => {
+        if (error) {
+            console.log(`❌ [GMAIL SMTP ERROR] ${error.message}`);
+            console.log(`💡 Check process.env.GMAIL_USER and process.env.GMAIL_PASS in .env`);
+        } else {
+            console.log(`✅ [GMAIL SMTP SUCCESS] Ready to send emails via ${process.env.GMAIL_USER}`);
+        }
+        console.log("==================================");
+    });
 }); 
