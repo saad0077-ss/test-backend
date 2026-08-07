@@ -38,7 +38,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'test-secret-change-in-real-backend
 // SET DEV_MODE = true  → OTP printed to console only (no email)
 // SET DEV_MODE = false → OTP sent to real Gmail inbox
 // ============================================================
-const DEV_MODE = false;
+const DEV_MODE = true;
 
 // ---------------- EMAIL CONFIGURATION ----------------
 const transporter = nodemailer.createTransport({
