@@ -29,6 +29,7 @@ app.use((req, res, next) => {
 // ── HEALTH CHECK ROUTE FOR RENDER.COM ──
 app.get('/', (req, res) => res.json({ status: 'online', message: '🎮 Nelt Esports Backend Server' }));
 app.head('/', (req, res) => res.status(200).end());
+app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 const DB_FILE = './db.json';
 const JWT_SECRET = process.env.JWT_SECRET || 'test-secret-change-in-real-backend';
