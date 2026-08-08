@@ -16,13 +16,15 @@ export class MailService implements OnModuleInit {
     }
 
     this.transporter = nodemailer.createTransport({
-      service: 'gmail',
       host: 'smtp.gmail.com',
-      port: 587,
-      secure: false, // TLS port for Render cloud compatibility
+      port: 465,
+      secure: true, // SSL for cloud servers
       auth: {
         user,
         pass,
+      },
+      tls: {
+        rejectUnauthorized: false,
       },
     });
 

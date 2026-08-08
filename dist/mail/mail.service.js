@@ -55,13 +55,15 @@ let MailService = MailService_1 = class MailService {
             this.logger.warn(`⚠️ [GMAIL SMTP WARNING] GMAIL_USER or GMAIL_PASS environment variable is missing on server!`);
         }
         this.transporter = nodemailer.createTransport({
-            service: 'gmail',
             host: 'smtp.gmail.com',
-            port: 587,
-            secure: false,
+            port: 465,
+            secure: true,
             auth: {
                 user,
                 pass,
+            },
+            tls: {
+                rejectUnauthorized: false,
             },
         });
         this.transporter.verify((error) => {
