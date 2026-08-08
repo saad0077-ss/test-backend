@@ -13,7 +13,10 @@ import { LoggingInterceptor } from './common/logging.interceptor';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      ignoreEnvFile: process.env.NODE_ENV === 'production',
+    }),
     DatabaseModule,
     MailModule,
     AuthModule,

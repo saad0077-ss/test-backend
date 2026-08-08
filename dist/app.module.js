@@ -25,7 +25,10 @@ exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            config_1.ConfigModule.forRoot({ isGlobal: true }),
+            config_1.ConfigModule.forRoot({
+                isGlobal: true,
+                ignoreEnvFile: process.env.NODE_ENV === 'production',
+            }),
             database_module_1.DatabaseModule,
             mail_module_1.MailModule,
             auth_module_1.AuthModule,
