@@ -10,11 +10,13 @@ exports.OnboardingModule = void 0;
 const common_1 = require("@nestjs/common");
 const onboarding_controller_1 = require("./onboarding.controller");
 const onboarding_service_1 = require("./onboarding.service");
+const cloudinary_module_1 = require("../common/cloudinary/cloudinary.module");
 let OnboardingModule = class OnboardingModule {
 };
 exports.OnboardingModule = OnboardingModule;
 exports.OnboardingModule = OnboardingModule = __decorate([
     (0, common_1.Module)({
+        imports: [cloudinary_module_1.CloudinaryModule],
         controllers: [onboarding_controller_1.OnboardingController],
         providers: [onboarding_service_1.OnboardingService],
         exports: [onboarding_service_1.OnboardingService],

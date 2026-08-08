@@ -5,8 +5,10 @@ export declare class OnboardingController {
     constructor(onboardingService: OnboardingService);
     saveOnboarding(uid: string, dto: OnboardingDto): Promise<{
         message: string;
+        avatar: string;
     }>;
     saveAuthOnboarding(uid: string, dto: OnboardingDto): Promise<{
         message: string;
+        avatar: string;
     }>;
 }

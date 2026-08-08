@@ -5,11 +5,15 @@ import {
 } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
 import { DatabaseService, TeamRecord } from '../database/database.service';
+import { CloudinaryService } from '../common/cloudinary/cloudinary.service';
 import { CreateTeamDto, UpdateTeamDto } from './dto/team.dto';
 
 @Injectable()
 export class TeamsService {
-  constructor(private readonly dbService: DatabaseService) {}
+  constructor(
+    private readonly dbService: DatabaseService,
+    private readonly cloudinaryService: CloudinaryService,
+  ) {}
 
   getSuggestedTeams(uid: string) {
     const db = this.dbService.readDB();
@@ -23,12 +27,28 @@ export class TeamsService {
     return db.teams.filter((t) => t.members && t.members.includes(uid));
   }
 
-  createTeam(uid: string, dto: CreateTeamDto) {
+  async createTeam(uid: string, dto: CreateTeamDto) {
     const db = this.dbService.readDB();
     if (!db.teams) db.teams = [];
 
     const { name, flagEmoji, regionOrIso, games, logoType, socialLinks, ...rest } =
       dto;
+
+    let logoUrl = (rest as any).logoUrl;
+    if (logoUrl) {
+      logoUrl = await this.cloudinaryService.uploadImageString(
+        logoUrl,
+        'nelt/teams/logos',
+      );
+    }
+
+    let bannerUrl = (rest as any).bannerUrl;
+    if (bannerUrl && (bannerUrl.startsWith('data:') || bannerUrl.startsWith('file:') || bannerUrl.startsWith('/'))) {
+      bannerUrl = await this.cloudinaryService.uploadImageString(
+        bannerUrl,
+        'nelt/teams/banners',
+      );
+    }
 
     const teamId = uuidv4();
     const newTeam: TeamRecord = {
@@ -46,6 +66,8 @@ export class TeamsService {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       ...rest,
+      ...(logoUrl ? { logoUrl } : {}),
+      ...(bannerUrl ? { bannerUrl } : {}),
     };
 
     db.teams.push(newTeam);
@@ -54,7 +76,7 @@ export class TeamsService {
     return newTeam;
   }
 
-  updateTeam(uid: string, id: string, dto: UpdateTeamDto) {
+  async updateTeam(uid: string, id: string, dto: UpdateTeamDto) {
     const db = this.dbService.readDB();
     if (!db.teams) db.teams = [];
 
@@ -68,6 +90,24 @@ export class TeamsService {
       throw new ForbiddenException({
         message: 'Only the creator can edit this team',
       });
+    }
+
+    let logoUrl = (dto as any).logoUrl;
+    if (logoUrl) {
+      logoUrl = await this.cloudinaryService.uploadImageString(
+        logoUrl,
+        'nelt/teams/logos',
+      );
+      (dto as any).logoUrl = logoUrl;
+    }
+
+    let bannerUrl = (dto as any).bannerUrl;
+    if (bannerUrl && (bannerUrl.startsWith('data:') || bannerUrl.startsWith('file:') || bannerUrl.startsWith('/'))) {
+      bannerUrl = await this.cloudinaryService.uploadImageString(
+        bannerUrl,
+        'nelt/teams/banners',
+      );
+      (dto as any).bannerUrl = bannerUrl;
     }
 
     db.teams[teamIndex] = {

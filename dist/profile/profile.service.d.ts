@@ -1,8 +1,10 @@
 import { DatabaseService } from '../database/database.service';
+import { CloudinaryService } from '../common/cloudinary/cloudinary.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 export declare class ProfileService {
     private readonly dbService;
-    constructor(dbService: DatabaseService);
+    private readonly cloudinaryService;
+    constructor(dbService: DatabaseService, cloudinaryService: CloudinaryService);
     getProfile(uid: string): {
         displayName: string;
         username: string;
@@ -19,7 +21,9 @@ export declare class ProfileService {
         userGames: any[];
         userTeam: any;
     };
-    updateProfile(uid: string, updates: UpdateProfileDto): {
+    updateProfile(uid: string, updates: UpdateProfileDto): Promise<{
         message: string;
-    };
+        avatar: string;
+        banner: string;
+    }>;
 }

@@ -10,11 +10,13 @@ exports.TeamsModule = void 0;
 const common_1 = require("@nestjs/common");
 const teams_controller_1 = require("./teams.controller");
 const teams_service_1 = require("./teams.service");
+const cloudinary_module_1 = require("../common/cloudinary/cloudinary.module");
 let TeamsModule = class TeamsModule {
 };
 exports.TeamsModule = TeamsModule;
 exports.TeamsModule = TeamsModule = __decorate([
     (0, common_1.Module)({
+        imports: [cloudinary_module_1.CloudinaryModule],
         controllers: [teams_controller_1.TeamsController],
         providers: [teams_service_1.TeamsService],
         exports: [teams_service_1.TeamsService],

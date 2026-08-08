@@ -10,11 +10,13 @@ exports.ProfileModule = void 0;
 const common_1 = require("@nestjs/common");
 const profile_controller_1 = require("./profile.controller");
 const profile_service_1 = require("./profile.service");
+const cloudinary_module_1 = require("../common/cloudinary/cloudinary.module");
 let ProfileModule = class ProfileModule {
 };
 exports.ProfileModule = ProfileModule;
 exports.ProfileModule = ProfileModule = __decorate([
     (0, common_1.Module)({
+        imports: [cloudinary_module_1.CloudinaryModule],
         controllers: [profile_controller_1.ProfileController],
         providers: [profile_service_1.ProfileService],
         exports: [profile_service_1.ProfileService],

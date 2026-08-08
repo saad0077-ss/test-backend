@@ -12,17 +12,19 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.OnboardingService = void 0;
 const common_1 = require("@nestjs/common");
 const database_service_1 = require("../database/database.service");
+const cloudinary_service_1 = require("../common/cloudinary/cloudinary.service");
 let OnboardingService = class OnboardingService {
-    constructor(dbService) {
+    constructor(dbService, cloudinaryService) {
         this.dbService = dbService;
+        this.cloudinaryService = cloudinaryService;
     }
-    saveOnboarding(uid, dto) {
+    async saveOnboarding(uid, dto) {
         const db = this.dbService.readDB();
         const userIndex = db.users.findIndex((u) => u.uid === uid);
         if (userIndex === -1) {
             throw new common_1.NotFoundException({ message: 'User not found' });
         }
-        const { username, displayName, country, state, games } = dto;
+        const { username, displayName, country, state, games, avatar, profilePicturePath } = dto;
         if (username)
             db.users[userIndex].userName = username;
         if (displayName)
@@ -33,14 +35,23 @@ let OnboardingService = class OnboardingService {
             db.users[userIndex].state = state;
         if (games)
             db.users[userIndex].games = games;
+        const rawAvatar = avatar || profilePicturePath;
+        if (rawAvatar) {
+            const cloudinaryUrl = await this.cloudinaryService.uploadImageString(rawAvatar, 'nelt/avatars');
+            db.users[userIndex].avatar = cloudinaryUrl;
+        }
         this.dbService.writeDB(db);
         console.log(`[ONBOARDING DATA SAVED] for user ${uid}`);
-        return { message: 'Onboarding data saved successfully' };
+        return {
+            message: 'Onboarding data saved successfully',
+            avatar: db.users[userIndex].avatar,
+        };
     }
 };
 exports.OnboardingService = OnboardingService;
 exports.OnboardingService = OnboardingService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [database_service_1.DatabaseService])
+    __metadata("design:paramtypes", [database_service_1.DatabaseService,
+        cloudinary_service_1.CloudinaryService])
 ], OnboardingService);
 //# sourceMappingURL=onboarding.service.js.map

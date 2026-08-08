@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { CloudinaryService } from '../common/cloudinary/cloudinary.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Injectable()
 export class ProfileService {
-  constructor(private readonly dbService: DatabaseService) {}
+  constructor(
+    private readonly dbService: DatabaseService,
+    private readonly cloudinaryService: CloudinaryService,
+  ) {}
 
   getProfile(uid: string) {
     const db = this.dbService.readDB();
@@ -16,9 +20,7 @@ export class ProfileService {
     return {
       displayName: user.displayName || 'Player',
       username: user.userName || '@player',
-      avatar:
-        user.avatar ||
-        'https://ui-avatars.com/api/?name=P&background=2962FF&color=fff',
+      avatar: user.avatar || '',
       bio: user.bio || '',
       banner: user.banner || '0xFFE65C00',
       dob: user.dob || '2000-01-01',
@@ -33,7 +35,7 @@ export class ProfileService {
     };
   }
 
-  updateProfile(uid: string, updates: UpdateProfileDto) {
+  async updateProfile(uid: string, updates: UpdateProfileDto) {
     const db = this.dbService.readDB();
     const userIndex = db.users.findIndex((u) => u.uid === uid);
     if (userIndex === -1) {
@@ -44,6 +46,22 @@ export class ProfileService {
       `[PUT /profile] Received updates for ${uid}:`,
       JSON.stringify(updates, null, 2),
     );
+
+    // Upload avatar to Cloudinary if provided
+    if (updates.avatar) {
+      updates.avatar = await this.cloudinaryService.uploadImageString(
+        updates.avatar,
+        'nelt/avatars',
+      );
+    }
+
+    // Upload banner to Cloudinary if provided as image string
+    if (updates.banner && (updates.banner.startsWith('data:') || updates.banner.startsWith('file:') || updates.banner.startsWith('/'))) {
+      updates.banner = await this.cloudinaryService.uploadImageString(
+        updates.banner,
+        'nelt/banners',
+      );
+    }
 
     const allowedFields: (keyof UpdateProfileDto)[] = [
       'displayName',
@@ -72,6 +90,10 @@ export class ProfileService {
     }
 
     this.dbService.writeDB(db);
-    return { message: 'Profile updated successfully' };
+    return {
+      message: 'Profile updated successfully',
+      avatar: db.users[userIndex].avatar,
+      banner: db.users[userIndex].banner,
+    };
   }
 }

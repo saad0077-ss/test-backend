@@ -3,5 +3,7 @@ export declare class OnboardingDto {
     displayName?: string;
     country?: string;
     state?: string;
+    avatar?: string;
+    profilePicturePath?: string;
     games?: any[];
 }

@@ -13,9 +13,11 @@ exports.TeamsService = void 0;
 const common_1 = require("@nestjs/common");
 const uuid_1 = require("uuid");
 const database_service_1 = require("../database/database.service");
+const cloudinary_service_1 = require("../common/cloudinary/cloudinary.service");
 let TeamsService = class TeamsService {
-    constructor(dbService) {
+    constructor(dbService, cloudinaryService) {
         this.dbService = dbService;
+        this.cloudinaryService = cloudinaryService;
     }
     getSuggestedTeams(uid) {
         const db = this.dbService.readDB();
@@ -28,11 +30,19 @@ let TeamsService = class TeamsService {
             db.teams = [];
         return db.teams.filter((t) => t.members && t.members.includes(uid));
     }
-    createTeam(uid, dto) {
+    async createTeam(uid, dto) {
         const db = this.dbService.readDB();
         if (!db.teams)
             db.teams = [];
         const { name, flagEmoji, regionOrIso, games, logoType, socialLinks, ...rest } = dto;
+        let logoUrl = rest.logoUrl;
+        if (logoUrl) {
+            logoUrl = await this.cloudinaryService.uploadImageString(logoUrl, 'nelt/teams/logos');
+        }
+        let bannerUrl = rest.bannerUrl;
+        if (bannerUrl && (bannerUrl.startsWith('data:') || bannerUrl.startsWith('file:') || bannerUrl.startsWith('/'))) {
+            bannerUrl = await this.cloudinaryService.uploadImageString(bannerUrl, 'nelt/teams/banners');
+        }
         const teamId = (0, uuid_1.v4)();
         const newTeam = {
             _id: teamId,
@@ -49,12 +59,14 @@ let TeamsService = class TeamsService {
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             ...rest,
+            ...(logoUrl ? { logoUrl } : {}),
+            ...(bannerUrl ? { bannerUrl } : {}),
         };
         db.teams.push(newTeam);
         this.dbService.writeDB(db);
         return newTeam;
     }
-    updateTeam(uid, id, dto) {
+    async updateTeam(uid, id, dto) {
         const db = this.dbService.readDB();
         if (!db.teams)
             db.teams = [];
@@ -67,6 +79,16 @@ let TeamsService = class TeamsService {
             throw new common_1.ForbiddenException({
                 message: 'Only the creator can edit this team',
             });
+        }
+        let logoUrl = dto.logoUrl;
+        if (logoUrl) {
+            logoUrl = await this.cloudinaryService.uploadImageString(logoUrl, 'nelt/teams/logos');
+            dto.logoUrl = logoUrl;
+        }
+        let bannerUrl = dto.bannerUrl;
+        if (bannerUrl && (bannerUrl.startsWith('data:') || bannerUrl.startsWith('file:') || bannerUrl.startsWith('/'))) {
+            bannerUrl = await this.cloudinaryService.uploadImageString(bannerUrl, 'nelt/teams/banners');
+            dto.bannerUrl = bannerUrl;
         }
         db.teams[teamIndex] = {
             ...team,
@@ -117,6 +139,7 @@ let TeamsService = class TeamsService {
 exports.TeamsService = TeamsService;
 exports.TeamsService = TeamsService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [database_service_1.DatabaseService])
+    __metadata("design:paramtypes", [database_service_1.DatabaseService,
+        cloudinary_service_1.CloudinaryService])
 ], TeamsService);
 //# sourceMappingURL=teams.service.js.map

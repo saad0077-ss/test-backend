@@ -12,9 +12,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProfileService = void 0;
 const common_1 = require("@nestjs/common");
 const database_service_1 = require("../database/database.service");
+const cloudinary_service_1 = require("../common/cloudinary/cloudinary.service");
 let ProfileService = class ProfileService {
-    constructor(dbService) {
+    constructor(dbService, cloudinaryService) {
         this.dbService = dbService;
+        this.cloudinaryService = cloudinaryService;
     }
     getProfile(uid) {
         const db = this.dbService.readDB();
@@ -25,8 +27,7 @@ let ProfileService = class ProfileService {
         return {
             displayName: user.displayName || 'Player',
             username: user.userName || '@player',
-            avatar: user.avatar ||
-                'https://ui-avatars.com/api/?name=P&background=2962FF&color=fff',
+            avatar: user.avatar || '',
             bio: user.bio || '',
             banner: user.banner || '0xFFE65C00',
             dob: user.dob || '2000-01-01',
@@ -40,13 +41,19 @@ let ProfileService = class ProfileService {
             userTeam: user.userTeam || null,
         };
     }
-    updateProfile(uid, updates) {
+    async updateProfile(uid, updates) {
         const db = this.dbService.readDB();
         const userIndex = db.users.findIndex((u) => u.uid === uid);
         if (userIndex === -1) {
             throw new common_1.NotFoundException({ message: 'User not found' });
         }
         console.log(`[PUT /profile] Received updates for ${uid}:`, JSON.stringify(updates, null, 2));
+        if (updates.avatar) {
+            updates.avatar = await this.cloudinaryService.uploadImageString(updates.avatar, 'nelt/avatars');
+        }
+        if (updates.banner && (updates.banner.startsWith('data:') || updates.banner.startsWith('file:') || updates.banner.startsWith('/'))) {
+            updates.banner = await this.cloudinaryService.uploadImageString(updates.banner, 'nelt/banners');
+        }
         const allowedFields = [
             'displayName',
             'username',
@@ -69,12 +76,17 @@ let ProfileService = class ProfileService {
             db.users[userIndex].games = updates.userGames.map((g) => g.gameName || g);
         }
         this.dbService.writeDB(db);
-        return { message: 'Profile updated successfully' };
+        return {
+            message: 'Profile updated successfully',
+            avatar: db.users[userIndex].avatar,
+            banner: db.users[userIndex].banner,
+        };
     }
 };
 exports.ProfileService = ProfileService;
 exports.ProfileService = ProfileService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [database_service_1.DatabaseService])
+    __metadata("design:paramtypes", [database_service_1.DatabaseService,
+        cloudinary_service_1.CloudinaryService])
 ], ProfileService);
 //# sourceMappingURL=profile.service.js.map

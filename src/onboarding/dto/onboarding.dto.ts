@@ -17,6 +17,14 @@ export class OnboardingDto {
   @IsOptional()
   state?: string;
 
+  @IsString()
+  @IsOptional()
+  avatar?: string;
+
+  @IsString()
+  @IsOptional()
+  profilePicturePath?: string;
+
   @IsArray()
   @IsOptional()
   games?: any[];

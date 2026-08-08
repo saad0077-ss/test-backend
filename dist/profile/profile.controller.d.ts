@@ -21,5 +21,7 @@ export declare class ProfileController {
     }>;
     updateProfile(uid: string, dto: UpdateProfileDto): Promise<{
         message: string;
+        avatar: string;
+        banner: string;
     }>;
 }
