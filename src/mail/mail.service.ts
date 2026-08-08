@@ -8,22 +8,30 @@ export class MailService implements OnModuleInit {
   public readonly devMode = false;
 
   onModuleInit() {
+    const user = process.env.GMAIL_USER?.trim();
+    const pass = process.env.GMAIL_PASS?.replace(/\s+/g, '').trim();
+
+    if (!user || !pass) {
+      this.logger.warn(`⚠️ [GMAIL SMTP WARNING] GMAIL_USER or GMAIL_PASS environment variable is missing on server!`);
+    }
+
     this.transporter = nodemailer.createTransport({
+      service: 'gmail',
       host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
+      port: 587,
+      secure: false, // TLS port for Render cloud compatibility
       auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_PASS,
+        user,
+        pass,
       },
     });
 
     this.transporter.verify((error) => {
       if (error) {
         this.logger.error(`❌ [GMAIL SMTP ERROR] ${error.message}`);
-        this.logger.warn(`💡 Check process.env.GMAIL_USER and process.env.GMAIL_PASS in .env`);
+        this.logger.warn(`💡 Ensure GMAIL_USER and GMAIL_PASS (App Password) are set in Render Environment variables.`);
       } else {
-        this.logger.log(`✅ [GMAIL SMTP SUCCESS] Ready to send emails via ${process.env.GMAIL_USER}`);
+        this.logger.log(`✅ [GMAIL SMTP SUCCESS] Ready to send emails via ${user}`);
       }
     });
   }
@@ -34,10 +42,11 @@ export class MailService implements OnModuleInit {
       return;
     }
 
-    // Non-blocking email send in background
-    this.transporter
-      .sendMail({
-        from: `"Nelt Esports" <${process.env.GMAIL_USER}>`,
+    const user = process.env.GMAIL_USER?.trim();
+
+    try {
+      const info = await this.transporter.sendMail({
+        from: `"Nelt Esports" <${user}>`,
         to,
         subject: '🎮 Your Nelt Esports OTP Code',
         html: `
@@ -48,12 +57,10 @@ export class MailService implements OnModuleInit {
                 <p style="color:#aaa;font-size:13px;">This code expires in <strong>10 minutes</strong>. Do not share it with anyone.</p>
             </div>
         `,
-      })
-      .then(() => {
-        this.logger.log(`[EMAIL SENT] OTP to ${to}`);
-      })
-      .catch((err) => {
-        this.logger.error(`[EMAIL FAILED] ${err.message}`);
       });
+      this.logger.log(`[EMAIL SENT] OTP sent to ${to} (MessageID: ${info.messageId})`);
+    } catch (err: any) {
+      this.logger.error(`[EMAIL FAILED] Could not send OTP to ${to}: ${err?.message || err}`);
+    }
   }
 }
